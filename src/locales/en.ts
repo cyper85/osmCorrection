@@ -317,5 +317,6 @@ export const en: Messages = {
   'overpass.noAnswer': 'no answer',
   'overpass.unreachable': 'not reachable',
   'overpass.busy': 'busy (HTTP {status})',
+  'overpass.invalid': 'invalid answer',
   'overpass.failed': 'No Overpass server answered, please try again later. {errors}',
 };

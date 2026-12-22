@@ -106,6 +106,19 @@ describe('download', () => {
     );
   });
 
+  it('skips a server that answers 200 with an HTML error page', async () => {
+    const urls = stubFetch(busy(), new Response('<html>runtime error: open64</html>'), ok());
+    await expect(download('q', fast)).resolves.toHaveLength(1);
+    expect(urls).toEqual([...OVERPASS_URLS, OVERPASS_URLS[0]]);
+  });
+
+  it('asks the fallback if the first round only gets busy and invalid answers', async () => {
+    const urls = stubFetch(busy(), new Response('<html>runtime error</html>'));
+    const fallback = { host: 'api.openstreetmap.org', run: async () => [] };
+    await expect(download('q', { ...fast, fallback })).resolves.toEqual([]);
+    expect(urls).toEqual(OVERPASS_URLS);
+  });
+
   it('does not retry a broken query', async () => {
     const urls = stubFetch(new Response('parse error', { status: 400 }));
     await expect(download('q', fast)).rejects.toThrow(/400 parse error/);

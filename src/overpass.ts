@@ -183,7 +183,20 @@ export async function download(query: string, options: DownloadOptions = {}): Pr
         continue;
       }
       if (response.ok) {
-        return parseResponse((await response.json()) as OverpassResponse);
+        // A broken server can answer 200 with an HTML error page instead of
+        // JSON (e.g. "runtime error: open64 ... osm3s_osm_base" when its
+        // database is down): treat that like a busy server.
+        let json: OverpassResponse;
+        try {
+          json = (await response.json()) as OverpassResponse;
+        } catch (error) {
+          if (signal?.aborted) {
+            throw error;
+          }
+          errors.push(`${host}: ${t('overpass.invalid')}`);
+          continue;
+        }
+        return parseResponse(json);
       }
       const detail = `HTTP ${response.status} ${(await response.text()).slice(0, 200)}`.trim();
       if (!BUSY_STATUS.has(response.status)) {

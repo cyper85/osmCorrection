@@ -319,5 +319,6 @@ export const de = {
   'overpass.noAnswer': 'keine Antwort',
   'overpass.unreachable': 'nicht erreichbar',
   'overpass.busy': 'ausgelastet (HTTP {status})',
+  'overpass.invalid': 'ungültige Antwort',
   'overpass.failed': 'Kein Overpass-Server hat geantwortet, bitte später noch einmal versuchen. {errors}',
 } as const satisfies Record<string, string | { one: string; other: string }>;
